@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>CMS Tech Workforce Portal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: left navigation, summary first, then detail panels; nav wraps on phones */
+:root{--bg:#f3f6f8;--panel:#fff;--fg:#152230;--mute:#5b6b7b;--line:#dbe3ea;--nav:#10283f;--navfg:#dbe8f3;--acc:#0b6bcb;--on:#fff;--ok:#16754a;--warn:#955800;--bad:#b3362d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151d;--panel:#17212c;--fg:#e6eef5;--mute:#9fb0c0;--line:#2a3846;--nav:#0a1119;--navfg:#cddbe8;--acc:#5aaaf5;--on:#06121e;--ok:#5fcf98;--warn:#e5ae55;--bad:#f28b82;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e151d;--panel:#17212c;--fg:#e6eef5;--mute:#9fb0c0;--line:#2a3846;--nav:#0a1119;--navfg:#cddbe8;--acc:#5aaaf5;--on:#06121e;--ok:#5fcf98;--warn:#e5ae55;--bad:#f28b82;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif}
+h1,h2,.brand,.big{font-family:"Space Grotesk",Inter,sans-serif}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:0 0 12px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+nav{background:var(--nav);color:var(--navfg);padding:20px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:4px}
+.brand{font-size:19px;font-weight:700;margin-bottom:2px}nav small{margin-bottom:16px;opacity:.75}
+nav a{color:inherit;text-decoration:none;padding:8px 10px;border-radius:6px}
+nav a[aria-current]{background:var(--acc);color:var(--on);font-weight:600}
+main{padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px;min-width:0}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid currentColor;font-size:12px;font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+button,select,input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ul{margin:0;padding:0;list-style:none}li{padding:8px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+#msg{color:var(--ok);font-weight:600;min-height:1.5em}
+@media(max-width:700px){.app{display:block}nav{flex-direction:row;flex-wrap:wrap}.brand{width:100%}nav small{width:100%;margin-bottom:6px}}
+</style>
+<div class="app"><nav id="nav" aria-label="Main"></nav>
+<main><header><div><h1 id="title"></h1><div class="mute">Cycle: September 2026 · Sample data, changes reset on reload</div></div><div><b>Sekhar K</b><div class="mute">Senior Engineer</div></div></header>
+<div id="msg" role="status"></div><div id="view" style="display:flex;flex-direction:column;gap:16px"></div></main></div>
+<script>
+const P={AUR:["Aurora CRM","Northwind",50],HEL:["Helios Portal","Ledgerly",30],ATL:["Atlas Core","Forma Labs",20]};
+const CATS=["Development","QA & Testing","Design","Project Management"];
+const days=[1,2,3,4,7,8,9,10,14,15,16,17,21,22,24,25];
+const entries=[];{let p=[["AUR",62.5],["HEL",41],["ATL",23]],c=[["Development",68],["QA & Testing",26],["Design",18],["Project Management",14.5]];
+for(const d of days){let room=d===25?6.5:8;while(room>0&&p.length){const h=Math.min(room,p[0][1],c[0][1]);entries.push({d,p:p[0][0],c:c[0][0],h,t:d>=14&&d<=18?"":"Sprint work"});room-=h;p[0][1]-=h;c[0][1]-=h;if(!p[0][1])p.shift();if(!c[0][1])c.shift();}}}
+const S={sheet:"Draft",queue:[{who:"Anita Rao",what:"Timesheet · 152h",s:"Pending"},{who:"David Cole",what:"Timesheet · 160h",s:"Pending"}],
+inv:[{id:"INV-2026-091",m:"September 2026",amt:5920,s:"With Finance"},{id:"INV-2026-081",m:"August 2026",amt:5420,s:"Paid"},{id:"INV-2026-071",m:"July 2026",amt:5610,s:"Paid"}],prefs:{Email:true,Reminders:true}};
+const sum=a=>a.reduce((n,e)=>n+e.h,0), total=()=>sum(entries), money=n=>"£"+n.toLocaleString("en-GB");
+const missing=()=>[1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25].filter(d=>!entries.some(e=>e.d===d));
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const pill=s=>`<span class="pill ${/Paid|Approved/.test(s)?"ok":/Return/.test(s)?"bad":"warn"}">${s}</span>`;
+const panel=(t,b)=>`<section class="panel"><h2>${t}</h2>${b}</section>`;
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const bar=(v)=>`<div class="bar"><i style="width:${Math.min(100,v)}%"></i></div>`;
+const stat=(a,b,c)=>`<section class="panel"><div class="mute">${a}</div><div class="big">${b}</div><div class="mute">${c}</div></section>`;
+const editable=()=>S.sheet==="Draft"||S.sheet==="Returned";
+const submitBtn=()=>`<button class="go" data-act="submit" ${editable()?"":"disabled"}>Submit for approval</button>`;
+const projRows=()=>Object.entries(P).map(([k,v])=>[`<b>${v[0]}</b> <span class="mute">${k}</span>`,v[1],v[2]+"%",sum(entries.filter(e=>e.p===k))+"h",`<a href="#timesheet" style="color:var(--acc)">Log time</a>`]);
+const PAGES={
+dashboard:["Employee Dashboard",()=>{const t=total(),m=missing(),pc=Math.round(t/160*100);
+const todo=[editable()?"Submit September timesheet by 30 Sep":null,m.length?`Missing logs: ${m.join(", ")} September`:null,...S.inv.filter(i=>i.s!=="Paid").map(i=>`${i.id} is ${i.s.toLowerCase()}`)].filter(Boolean);
+return `<div class="grid">${stat("Hours this month",t+"h",`of 160h target · ${pc}%`)}${stat("Days missing",m.length,"working days to 25 Sep")}${stat("Billable hours",(t-8.5)+"h","across 3 projects")}${stat("Current invoice",money(S.inv[0].amt),S.inv[0].s)}</div>
+<div class="two">${panel("Timesheet status",`${pill(S.sheet)} <span class="mute">Reviewer: Priya Nair</span>${bar(pc)}<p>Add task descriptions for week 3 before submitting.</p><div class="row">${submitBtn()}<a href="#timesheet" style="color:var(--acc)">Open timesheet</a></div>`)}
+${panel("Hours by work category",CATS.map(c=>{const h=sum(entries.filter(e=>e.c===c));return `<div class="row" style="justify-content:space-between"><span>${c}</span><b>${h}h</b></div>${bar(h/t*100)}`}).join(""))}
+${panel("Pending actions",`<ul>${todo.map(x=>`<li>${x}</li>`).join("")||"<li>Nothing pending</li>"}</ul>`)}
+${panel("Upcoming deadlines",table(["Item","Date"],[["Timesheet submission","30 Sep 2026"],["Invoice raising window","01 – 05 Oct 2026"],["Allocation review","08 Oct 2026"]]))}</div>
+${panel("Assigned projects",table(["Project","Client","Allocation","Hours",""],projRows()))}`}],
+timesheet:["My Timesheet",()=>`${panel("Add time",`<form id="f" class="row"><label>Day <input id="d" type="number" min="1" max="30" value="${missing()[0]||28}" required style="width:75px"></label><select id="p" aria-label="Project">${Object.entries(P).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><select id="c" aria-label="Category">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><label>Hours <input id="h" type="number" min="0.5" max="12" step="0.5" value="8" required style="width:75px"></label><input id="t" placeholder="Task description" aria-label="Task description" required><button class="go" ${editable()?"":"disabled"}>Add entry</button></form>`)}
+${panel("September entries",`<div class="row" style="margin-bottom:10px">${pill(S.sheet)}<b>${total()}h</b>${submitBtn()}</div>`+table(["Date","Project","Category","Hours","Description"],[...entries].sort((a,b)=>a.d-b.d).map(e=>[e.d+" Sep",P[e.p][0],e.c,e.h,e.t?esc(e.t):`<input data-desc="${entries.indexOf(e)}" aria-label="Description for ${e.d} September" placeholder="Add description" ${editable()?"":"disabled"}>`])))}`],
+approvals:["Approvals",()=>panel("Waiting for review (manager view)",table(["Employee","Request","Status","Action"],[...(S.sheet==="Draft"?[]:[{who:"Sekhar K",what:`Timesheet · ${total()}h`,s:S.sheet,me:1}]),...S.queue].map((q,i)=>{const id=q.me?"me":S.queue.indexOf(q),open=/Pending|Submitted/.test(q.s);return[q.who,q.what,pill(q.s),open?`<button class="go" data-act="approve" data-id="${id}">Approve</button> <button data-act="return" data-id="${id}">Return</button>`:"Done"]})))],
+invoices:["Invoices",()=>panel("My invoices",`<p>Next invoice window: 01 to 05 Oct 2026.</p><p><button class="go" disabled>Raise invoice (opens 01 Oct)</button></p>`+table(["Invoice","Period","Amount","Status"],S.inv.map(i=>[i.id,i.m,money(i.amt),pill(i.s)])))],
+projects:["Projects",()=>`<div class="grid">${Object.entries(P).map(([k,v])=>panel(v[0],`<div class="mute">${k} · ${v[1]}</div><div class="big">${sum(entries.filter(e=>e.p===k))}h</div>${bar(v[2])}<div>${v[2]}% allocation</div>`)).join("")}</div>`],
+resourcing:["Resourcing",()=>panel("Team allocation",table(["Person","Aurora","Helios","Atlas","Free"],[["Sekhar K",50,30,20],["Anita Rao",60,40,0],["David Cole",0,50,30],["Meera Shah",40,0,20]].map(r=>[r[0],r[1]+"%",r[2]+"%",r[3]+"%",`<b>${100-r[1]-r[2]-r[3]}%</b>`])))],
+finance:["Finance",()=>`<div class="grid">${stat("Awaiting payment",money(S.inv.filter(i=>i.s!=="Paid").reduce((n,i)=>n+i.amt,0)),"approved by department head")}${stat("Paid",money(S.inv.filter(i=>i.s==="Paid").reduce((n,i)=>n+i.amt,0)),"invoices shown here")}</div>${panel("Payments",table(["Invoice","Amount","Status","Action"],S.inv.map((i,n)=>[i.id,money(i.amt),pill(i.s),i.s==="Paid"?"Done":`<button class="go" data-act="pay" data-id="${n}">Mark paid</button>`])))}`],
+preferences:["Settings",()=>panel("Preferences",Object.entries(S.prefs).map(([k,v])=>`<p><label><input type="checkbox" data-pref="${k}" ${v?"checked":""}> ${k==="Email"?"Email notifications":"Timesheet reminders"}</label></p>`).join(""))]};
+const $=id=>document.getElementById(id);let page="dashboard";
+function draw(){const h=location.hash.slice(1);if(PAGES[h])page=h;else if(!h)page="dashboard";
+$("nav").innerHTML=`<div class="brand">CMS Tech</div><small>Workforce &amp; Project Portal</small>`+Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" ${k===page?'aria-current="page"':""}>${k==="dashboard"?"Dashboard":v[0]}</a>`).join("");
+$("title").textContent=PAGES[page][0];$("view").innerHTML=PAGES[page][1]();}
+const say=m=>$("msg").textContent=m;
+addEventListener("hashchange",()=>{say("");draw()});
+addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
+if(act==="submit"){const n=entries.filter(x=>!x.t).length;if(n){say(`Add descriptions to ${n} entries before submitting.`);location.hash==="#timesheet"||(location.hash="timesheet",setTimeout(()=>say(`Add descriptions to ${n} entries before submitting.`),50));return}S.sheet="Submitted";say("Timesheet submitted")}
+if(act==="approve"||act==="return"){const s=act==="approve"?"Approved":"Returned";id==="me"?S.sheet=s:S.queue[id].s=s;say("Request "+s.toLowerCase())}
+if(act==="pay"){S.inv[id].s="Paid";say("Invoice marked paid")}draw()});
+addEventListener("change",e=>{const t=e.target;if(t.dataset.desc&&t.value.trim()){entries[t.dataset.desc].t=t.value.trim();say("Description saved")}if(t.dataset.pref){S.prefs[t.dataset.pref]=t.checked;say("Preference saved")}});
+addEventListener("submit",e=>{e.preventDefault();const d=+$("d").value;if(!Number.isInteger(d)||new Date(2026,8,d).getDay()%6===0){say("Choose a weekday in September.");return}entries.push({d,p:$("p").value,c:$("c").value,h:+$("h").value,t:$("t").value});draw();say("Entry added")});
+draw();
+</script>
+</html>
